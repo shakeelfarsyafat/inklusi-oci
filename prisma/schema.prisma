@@ -1,0 +1,307 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("ADMIN_CONTENT") // SUPER_ADMIN, ADMIN_CONTENT, ADMIN_PROGRAM, ADMIN_ADVOCACY, ADMIN_EMPOWERMENT, ADMIN_FINANCE, VIEWER
+  avatar       String?
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  auditLogs    AuditLog[]
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  userName    String?
+  userRole    String?
+  action      String   // LOGIN, LOGOUT, CREATE, UPDATE, DELETE, STATUS_CHANGE
+  module      String   // NEWS, ARTICLE, PROGRAM, EVENT, ADVOCACY, ASSISTANCE, UMKM, VOLUNTEER, PARTNER, DONATION, SYSTEM
+  description String
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model News {
+  id           String    @id @default(cuid())
+  title        String
+  slug         String    @unique
+  summary      String
+  content      String
+  coverImage   String
+  author       String    @default("Tim OCI")
+  category     String    // Kegiatan, Advokasi, Pemberdayaan, Edukasi, Organisasi, Kolaborasi
+  tags         String?   // comma separated
+  status       String    @default("PUBLISHED") // DRAFT, PUBLISHED, ARCHIVED
+  views        Int       @default(0)
+  publishedAt  DateTime  @default(now())
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Article {
+  id           String    @id @default(cuid())
+  title        String
+  slug         String    @unique
+  summary      String
+  content      String
+  coverImage   String
+  author       String    @default("Tim Advokasi OCI")
+  category     String    // Panduan, Inklusi, Hak Disabilitas, Aksesibilitas, Dunia Kerja, Edukasi
+  readingTime  Int       @default(5) // in minutes
+  status       String    @default("PUBLISHED") // DRAFT, PUBLISHED, ARCHIVED
+  views        Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Program {
+  id                    String    @id @default(cuid())
+  title                 String
+  slug                  String    @unique
+  category              String    // Pemberdayaan Ekonomi, Pendampingan, Edukasi, Advokasi, Inklusi Sosial, Kegiatan Masyarakat
+  summary               String
+  description           String
+  targetBeneficiaries   Int       @default(0)
+  currentBeneficiaries  Int       @default(0)
+  location              String    @default("Kabupaten Cirebon")
+  period                String    // e.g. "Januari - Desember 2026"
+  status                String    @default("ACTIVE") // PLANNED, ACTIVE, COMPLETED
+  coverImage            String
+  documentationImages   String?   // JSON array of strings
+  achievements          String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model Event {
+  id                  String    @id @default(cuid())
+  title               String
+  slug                String    @unique
+  description         String
+  category            String    // Workshop, Sosialisasi, Pelatihan, Peringatan HDI, FGD, Audiensi
+  date                DateTime
+  time                String    // e.g. "09:00 - 12:30 WIB"
+  location            String
+  isOnline            Boolean   @default(false)
+  meetingLink         String?
+  speaker             String?
+  posterImage         String
+  status              String    @default("UPCOMING") // UPCOMING, ONGOING, COMPLETED
+  maxParticipants     Int       @default(50)
+  registeredCount     Int       @default(0)
+  accessibilityNotes  String?   // JBI, Ram kursi roda, dsb
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+}
+
+model Entrepreneur {
+  id             String    @id @default(cuid())
+  name           String
+  businessName   String
+  bio            String?
+  disabilityType String?   // Disabilitas Fisik, Sensorik Netra, Sensorik Rungu, Intelektual, Mental
+  phone          String?
+  location       String    // e.g. "Kec. Weru, Cirebon"
+  photo          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  products       Product[]
+}
+
+model Product {
+  id             String        @id @default(cuid())
+  name           String
+  slug           String        @unique
+  entrepreneurId String
+  category       String        // Kuliner, Kerajinan, Fashion, Jasa, Produk Kreatif, Lainnya
+  price          Int?
+  description    String
+  image          String
+  orderPhone     String        // WhatsApp format e.g. 628123456789
+  isAvailable    Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  entrepreneur   Entrepreneur  @relation(fields: [entrepreneurId], references: [id], onDelete: Cascade)
+}
+
+model AdvocacyReport {
+  id            String    @id @default(cuid())
+  ticketCode    String    @unique // e.g. ASP-2026-000124
+  name          String
+  email         String?
+  phone         String
+  location      String    // e.g. "Kecamatan Sumber, Cirebon"
+  category      String    // Aksesibilitas, Pendidikan, Kesehatan, Pekerjaan, Pelayanan Publik, Diskriminasi, Kekerasan, Administrasi, Lainnya
+  description   String
+  attachmentUrl String?
+  isContactable Boolean   @default(true)
+  status        String    @default("RECEIVED") // RECEIVED, VERIFIED, IN_PROGRESS, RESOLVED
+  adminNotes    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model AssistanceRequest {
+  id             String    @id @default(cuid())
+  ticketCode     String    @unique // e.g. PDP-2026-000089
+  name           String
+  email          String?
+  phone          String
+  location       String
+  disabilityType String?
+  needsCategory  String    // Advokasi Hukum, Pendampingan Aksesibilitas, Konseling Sosial, Akses Layanan Publik, Pelatihan Keterampilan
+  description    String
+  attachmentUrl  String?
+  status         String    @default("SUBMITTED") // SUBMITTED, VERIFIED, PROCESSING, ASSISTING, COMPLETED
+  adminNotes     String?
+  assignedTo     String?
+  isConfidential Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Regulation {
+  id          String    @id @default(cuid())
+  title       String
+  number      String    // e.g. "Undang-Undang No. 8 Tahun 2016"
+  year        Int       // 2016
+  category    String    // Undang-Undang, Peraturan Pemerintah, Peraturan Daerah, Peraturan Bupati, Petunjuk Teknis
+  description String
+  fileUrl     String
+  fileSize    String?   // e.g. "2.4 MB"
+  authority   String    @default("Pemerintah RI / Pemkab Cirebon")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model VolunteerApplication {
+  id           String    @id @default(cuid())
+  name         String
+  email        String
+  phone        String
+  domicile     String    // e.g. "Kec. Kedawung, Kab. Cirebon"
+  skills       String    // e.g. "IT, Desain, Pendampingan, Fotografi"
+  experience   String?
+  interests    String    // e.g. "Edukasi & Pelatihan, Advokasi Lapangan"
+  availability String    // e.g. "Akhir Pekan, Fleksibel"
+  motivation   String
+  status       String    @default("NEW") // NEW, VERIFIED, ACCEPTED, ACTIVE, INACTIVE
+  adminNotes   String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model PartnershipRequest {
+  id              String    @id @default(cuid())
+  organizationName String
+  picName         String
+  email           String
+  phone           String
+  partnershipType String   // Program, Sponsorship, Edukasi, Riset, Pemberdayaan, Media, Teknologi, Lainnya
+  proposalUrl     String?
+  message         String
+  status          String    @default("PENDING") // PENDING, REVIEWED, ACCEPTED, REJECTED
+  adminNotes      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model DonationCampaign {
+  id              String    @id @default(cuid())
+  title           String
+  slug            String    @unique
+  description     String
+  targetAmount    Int       @default(0)
+  collectedAmount Int       @default(0)
+  donorCount      Int       @default(0)
+  coverImage      String
+  bankInfo        String?   // Rekening resmi OCI
+  qrisImage       String?
+  isPublished     Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model FinancialReport {
+  id           String    @id @default(cuid())
+  title        String
+  period       String    // e.g. "Triwulan I 2026"
+  year         Int       @default(2026)
+  totalIncome  Int
+  totalExpense Int
+  documentUrl  String?
+  summary      String
+  publishedAt  DateTime  @default(now())
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model GalleryAlbum {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  description String
+  date        DateTime
+  location    String        @default("Kabupaten Cirebon")
+  coverImage  String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  items       GalleryItem[]
+}
+
+model GalleryItem {
+  id          String       @id @default(cuid())
+  albumId     String
+  title       String?
+  imageUrl    String
+  caption     String?
+  createdAt   DateTime     @default(now())
+
+  album       GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+}
+
+model InclusionPlace {
+  id                  String   @id @default(cuid())
+  name                String
+  category            String   // Layanan Publik, Kesehatan, Pendidikan, UMKM, Wisata & Budaya, Kantor Pemerintahan, Ruang Publik
+  address             String
+  district            String   // Kecamatan di Kab/Kota Cirebon
+  phone               String?
+  website             String?
+  hasRamp             Boolean  @default(false)
+  hasAccessibleToilet Boolean  @default(false)
+  hasGuidingBlock     Boolean  @default(false)
+  hasSignLanguage     Boolean  @default(false)
+  hasDisabledParking  Boolean  @default(false)
+  notes               String?
+  latitude            Float?
+  longitude           Float?
+  isVerified          Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model OrganizationSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}

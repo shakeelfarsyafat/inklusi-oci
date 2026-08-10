@@ -1,0 +1,220 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0F766E;
+  --color-primary-dark: #0b5953;
+  --color-primary-light: #14948a;
+  --color-primary-surface: #e6f4f2;
+  --color-info: #2563EB;
+  --color-info-light: #eff6ff;
+  --color-energy: #F4B942;
+  --color-energy-light: #fef8eb;
+  --color-bg-base: #F8FAF7;
+  --color-typography: #172033;
+  --color-typography-muted: #52607a;
+  --color-surface: #FFFFFF;
+}
+
+:root {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --bg-primary: #F8FAF7;
+  --bg-card: #FFFFFF;
+  --text-primary: #172033;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --color-teal-dark: #0b5953;
+  --color-teal-primary: #0F766E;
+  --color-teal-light: #e6f4f2;
+  --color-blue-info: #2563EB;
+  --color-amber-energy: #F4B942;
+  --color-amber-light: #fef8eb;
+  --focus-ring: #2563EB;
+}
+
+/* Animations & Micro-Interactions */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(1deg);
+  }
+}
+
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 5s ease-in-out infinite;
+}
+
+/* Interactive Card Effects */
+.card-hover-effect {
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-hover-effect:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 35px -10px rgba(15, 118, 110, 0.12), 0 10px 15px -5px rgba(0, 0, 0, 0.04);
+}
+
+.card-hover-amber:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 35px -10px rgba(244, 185, 66, 0.25), 0 10px 15px -5px rgba(0, 0, 0, 0.04);
+}
+
+.card-hover-blue:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 35px -10px rgba(37, 99, 235, 0.2), 0 10px 15px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Accessibility: Text Scaling */
+html.text-scale-large {
+  font-size: 115%;
+}
+
+html.text-scale-xlarge {
+  font-size: 130%;
+}
+
+/* Accessibility: High Contrast Mode */
+html.contrast-high {
+  --bg-primary: #ffffff !important;
+  --bg-card: #ffffff !important;
+  --text-primary: #000000 !important;
+  --text-secondary: #111111 !important;
+  --text-muted: #222222 !important;
+  filter: contrast(125%);
+}
+
+html.contrast-yellow-black {
+  --bg-primary: #000000 !important;
+  --bg-card: #121212 !important;
+  --text-primary: #ffff00 !important;
+  --text-secondary: #ffff55 !important;
+  --text-muted: #ffff88 !important;
+  background-color: #000000 !important;
+  color: #ffff00 !important;
+}
+
+html.contrast-yellow-black body,
+html.contrast-yellow-black div,
+html.contrast-yellow-black section,
+html.contrast-yellow-black nav,
+html.contrast-yellow-black header,
+html.contrast-yellow-black footer,
+html.contrast-yellow-black article,
+html.contrast-yellow-black aside {
+  background-color: #000000 !important;
+  color: #ffff00 !important;
+  border-color: #ffff00 !important;
+}
+
+html.contrast-yellow-black a,
+html.contrast-yellow-black button,
+html.contrast-yellow-black span,
+html.contrast-yellow-black p,
+html.contrast-yellow-black h1,
+html.contrast-yellow-black h2,
+html.contrast-yellow-black h3,
+html.contrast-yellow-black h4,
+html.contrast-yellow-black h5,
+html.contrast-yellow-black h6 {
+  color: #ffff00 !important;
+}
+
+/* Accessibility: Spacing */
+html.spacing-wide {
+  letter-spacing: 0.08em;
+  word-spacing: 0.16em;
+  line-height: 1.8;
+}
+
+html.spacing-extra-wide {
+  letter-spacing: 0.12em;
+  word-spacing: 0.25em;
+  line-height: 2.0;
+}
+
+/* Accessibility: Dyslexic Font Friendly */
+html.font-dyslexic {
+  font-family: 'Comic Sans MS', 'OpenDyslexic', 'Verdana', sans-serif !important;
+  letter-spacing: 0.05em;
+  word-spacing: 0.15em;
+}
+
+/* Accessibility: Reduced Motion */
+html.motion-reduced *,
+html.motion-reduced *::before,
+html.motion-reduced *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Accessible Focus Indicator */
+:focus-visible {
+  outline: 3px solid #2563EB !important;
+  outline-offset: 2px !important;
+}
+
+/* Skip link styling */
+.skip-to-content {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  background-color: #0F766E;
+  color: #ffffff;
+  padding: 0.75rem 1.5rem;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  z-index: 10000;
+  transition: top 0.2s ease-in-out;
+}
+
+.skip-to-content:focus {
+  top: 1rem;
+}
+
+body {
+  background-color: #F8FAF7;
+  color: #172033;
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
