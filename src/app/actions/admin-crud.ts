@@ -486,3 +486,192 @@ export async function updateOrganizationSettingAction(key: string, value: string
   revalidatePath('/');
   return { success: true, setting };
 }
+
+// -------------------------------------------------------------
+// 6. HERO IMAGE & VISUAL SETTINGS (BERANDA)
+// -------------------------------------------------------------
+export async function saveHeroImageSettingAction(data: {
+  imageUrl: string;
+  badge?: string;
+  title?: string;
+  alt?: string;
+  focusBadge?: string;
+  focusTitle?: string;
+}) {
+  try {
+    await getAuthAdmin();
+
+    const updates = [
+      { key: 'hero_image_url', value: data.imageUrl.trim() },
+      { key: 'hero_image_badge', value: (data.badge || 'Kemandirian & Karya').trim() },
+      { key: 'hero_image_title', value: (data.title || 'Kemandirian Ekonomi Perajin Disabilitas Batik Trusmi Cirebon').trim() },
+      { key: 'hero_image_alt', value: (data.alt || 'Karya pembatik disabilitas di Cirebon').trim() },
+      { key: 'hero_focus_badge', value: (data.focusBadge || 'Fokus Gerakan').trim() },
+      { key: 'hero_focus_title', value: (data.focusTitle || 'Hak Asasi & Kesetaraan').trim() },
+    ];
+
+    for (const item of updates) {
+      await prisma.organizationSetting.upsert({
+        where: { key: item.key },
+        update: { value: item.value },
+        create: { key: item.key, value: item.value },
+      });
+    }
+
+    revalidatePath('/');
+    revalidatePath('/admin/galeri');
+    return { success: true };
+  } catch (error: any) {
+    console.error('Error in saveHeroImageSettingAction:', error);
+    return { success: false, error: error.message || 'Gagal menyimpan pengaturan Hero' };
+  }
+}
+
+// -------------------------------------------------------------
+// 7. GALLERY ALBUMS & ITEMS CRUD
+// -------------------------------------------------------------
+export async function createGalleryAlbumAction(data: {
+  title: string;
+  slug?: string;
+  description: string;
+  date?: string;
+  location?: string;
+  coverImage: string;
+  items?: { imageUrl: string; title?: string; caption?: string }[];
+}) {
+  try {
+    await getAuthAdmin();
+    const baseSlug = data.slug && data.slug.trim() !== '' ? generateSlug(data.slug) : generateSlug(data.title);
+
+    let finalSlug = baseSlug;
+    const existing = await prisma.galleryAlbum.findUnique({ where: { slug: finalSlug } });
+    if (existing) {
+      finalSlug = `${baseSlug}-${Date.now().toString(36).slice(-4)}`;
+    }
+
+    const album = await prisma.galleryAlbum.create({
+      data: {
+        title: data.title.trim(),
+        slug: finalSlug,
+        description: data.description.trim(),
+        date: data.date ? new Date(data.date) : new Date(),
+        location: data.location?.trim() || 'Kabupaten Cirebon',
+        coverImage: data.coverImage.trim() || 'https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=800',
+        items: data.items && data.items.length > 0
+          ? {
+              create: data.items.map((item) => ({
+                imageUrl: item.imageUrl.trim(),
+                title: item.title?.trim() || null,
+                caption: item.caption?.trim() || null,
+              })),
+            }
+          : undefined,
+      },
+      include: { items: true },
+    });
+
+    revalidatePath('/galeri');
+    revalidatePath('/admin/galeri');
+    return { success: true, album };
+  } catch (error: any) {
+    console.error('Error in createGalleryAlbumAction:', error);
+    return { success: false, error: error.message || 'Gagal menambahkan album galeri' };
+  }
+}
+
+export async function updateGalleryAlbumAction(
+  id: string,
+  data: {
+    title: string;
+    slug?: string;
+    description: string;
+    date?: string;
+    location?: string;
+    coverImage: string;
+  }
+) {
+  try {
+    await getAuthAdmin();
+    const baseSlug = data.slug && data.slug.trim() !== '' ? generateSlug(data.slug) : generateSlug(data.title);
+
+    let finalSlug = baseSlug;
+    const existing = await prisma.galleryAlbum.findUnique({ where: { slug: finalSlug } });
+    if (existing && existing.id !== id) {
+      finalSlug = `${baseSlug}-${Date.now().toString(36).slice(-4)}`;
+    }
+
+    const album = await prisma.galleryAlbum.update({
+      where: { id },
+      data: {
+        title: data.title.trim(),
+        slug: finalSlug,
+        description: data.description.trim(),
+        date: data.date ? new Date(data.date) : undefined,
+        location: data.location?.trim() || 'Kabupaten Cirebon',
+        coverImage: data.coverImage.trim() || undefined,
+      },
+      include: { items: true },
+    });
+
+    revalidatePath('/galeri');
+    revalidatePath('/admin/galeri');
+    return { success: true, album };
+  } catch (error: any) {
+    console.error('Error in updateGalleryAlbumAction:', error);
+    return { success: false, error: error.message || 'Gagal memperbarui album galeri' };
+  }
+}
+
+export async function deleteGalleryAlbumAction(id: string) {
+  try {
+    await getAuthAdmin();
+    const album = await prisma.galleryAlbum.delete({ where: { id } });
+
+    revalidatePath('/galeri');
+    revalidatePath('/admin/galeri');
+    return { success: true, deletedId: id };
+  } catch (error: any) {
+    console.error('Error in deleteGalleryAlbumAction:', error);
+    return { success: false, error: error.message || 'Gagal menghapus album galeri' };
+  }
+}
+
+export async function addGalleryItemAction(data: {
+  albumId: string;
+  imageUrl: string;
+  title?: string;
+  caption?: string;
+}) {
+  try {
+    await getAuthAdmin();
+    const item = await prisma.galleryItem.create({
+      data: {
+        albumId: data.albumId,
+        imageUrl: data.imageUrl.trim(),
+        title: data.title?.trim() || null,
+        caption: data.caption?.trim() || null,
+      },
+    });
+
+    revalidatePath('/galeri');
+    revalidatePath('/admin/galeri');
+    return { success: true, item };
+  } catch (error: any) {
+    console.error('Error in addGalleryItemAction:', error);
+    return { success: false, error: error.message || 'Gagal menambahkan foto ke album' };
+  }
+}
+
+export async function deleteGalleryItemAction(id: string) {
+  try {
+    await getAuthAdmin();
+    const item = await prisma.galleryItem.delete({ where: { id } });
+
+    revalidatePath('/galeri');
+    revalidatePath('/admin/galeri');
+    return { success: true, deletedId: id };
+  } catch (error: any) {
+    console.error('Error in deleteGalleryItemAction:', error);
+    return { success: false, error: error.message || 'Gagal menghapus foto' };
+  }
+}

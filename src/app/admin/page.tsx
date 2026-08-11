@@ -15,6 +15,7 @@ import {
   TrendingUp,
   Newspaper,
   BookOpen,
+  Camera,
   ArrowRight,
   PlusCircle,
   Sparkles,
@@ -35,6 +36,7 @@ export default async function AdminDashboardPage() {
     totalNews,
     totalArticles,
     totalProducts,
+    totalAlbums,
     totalAspirasi,
     totalAssistance,
     totalVolunteers,
@@ -47,6 +49,7 @@ export default async function AdminDashboardPage() {
     prisma.news.count({ where: { status: 'PUBLISHED' } }),
     prisma.article.count({ where: { status: 'PUBLISHED' } }),
     prisma.product.count({ where: { isAvailable: true } }),
+    prisma.galleryAlbum.count(),
     prisma.advocacyReport.count(),
     prisma.assistanceRequest.count(),
     prisma.volunteerApplication.count(),
@@ -235,7 +238,7 @@ export default async function AdminDashboardPage() {
       {/* 4. Quick Action Management Cards */}
       <div className="space-y-4">
         <h2 className="text-lg font-black text-[#172033]">Akses Cepat Pengelolaan</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <Link
             href="/admin/berita"
             className="p-6 rounded-3xl bg-[#FFFFFF] border border-slate-200 shadow-2xs hover:shadow-md hover:-translate-y-1 transition-all space-y-3 group"
@@ -292,6 +295,26 @@ export default async function AdminDashboardPage() {
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 Perbarui target sasaran penerima manfaat dan dokumentasi kegiatan.
+              </p>
+            </div>
+          </Link>
+
+          <Link
+            href="/admin/galeri"
+            className="p-6 rounded-3xl bg-[#FFFFFF] border border-slate-200 shadow-2xs hover:shadow-md hover:-translate-y-1 transition-all space-y-3 group"
+          >
+            <div className="flex items-center justify-between">
+              <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#0F766E] flex items-center justify-center">
+                <Camera className="w-5 h-5" />
+              </div>
+              <PlusCircle className="w-5 h-5 text-slate-300 group-hover:text-[#0F766E] transition-colors" />
+            </div>
+            <div>
+              <h3 className="text-sm font-black text-[#172033] group-hover:text-[#0F766E] transition-colors">
+                Galeri & Visual Hero
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Ubah gambar utama Hero Beranda dan kelola album dokumentasi kegiatan ({totalAlbums} Album).
               </p>
             </div>
           </Link>

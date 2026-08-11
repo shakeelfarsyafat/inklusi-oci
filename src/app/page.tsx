@@ -30,6 +30,7 @@ export default async function HomePage() {
     featuredPrograms,
     featuredProducts,
     latestNews,
+    heroRawSettings,
   ] = await Promise.all([
     prisma.program.count(),
     prisma.product.count(),
@@ -46,9 +47,38 @@ export default async function HomePage() {
       take: 2,
       orderBy: { publishedAt: 'desc' },
     }),
+    prisma.organizationSetting.findMany({
+      where: {
+        key: {
+          in: [
+            'hero_image_url',
+            'hero_image_badge',
+            'hero_image_title',
+            'hero_image_alt',
+            'hero_focus_badge',
+            'hero_focus_title',
+          ],
+        },
+      },
+    }),
   ]);
 
   const totalBeneficiaries = beneficiariesSetting?.value || '1.420+';
+
+  // Hero visual settings map
+  const heroSettingMap = Object.fromEntries(heroRawSettings.map((s) => [s.key, s.value]));
+  const heroImageUrl =
+    heroSettingMap['hero_image_url'] ||
+    'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=900&auto=format&fit=crop&q=80';
+  const heroImageBadge = heroSettingMap['hero_image_badge'] || 'Kemandirian & Karya';
+  const heroImageTitle =
+    heroSettingMap['hero_image_title'] ||
+    'Kemandirian Ekonomi Perajin Disabilitas Batik Trusmi Cirebon';
+  const heroImageAlt =
+    heroSettingMap['hero_image_alt'] ||
+    'Karya pembatik disabilitas di Cirebon yang sedang memproses motif batik Mega Mendung';
+  const heroFocusBadge = heroSettingMap['hero_focus_badge'] || 'Fokus Gerakan';
+  const heroFocusTitle = heroSettingMap['hero_focus_title'] || 'Hak Asasi & Kesetaraan';
 
   return (
     <PublicLayout>
@@ -112,22 +142,22 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Right Visual Showcase */}
+            {/* Right Visual Showcase (Dynamically Configured from Admin Galeri) */}
             <div className="lg:col-span-5 relative">
               <div className="relative mx-auto max-w-md lg:max-w-none">
-                <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 aspect-4/3 sm:aspect-5/4">
+                <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 aspect-4/3 sm:aspect-5/4 bg-slate-800">
                   <img
-                    src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=900&auto=format&fit=crop&q=80"
-                    alt="Karya pembatik disabilitas di Cirebon yang sedang memproses motif batik Mega Mendung"
+                    src={heroImageUrl}
+                    alt={heroImageAlt}
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4 text-left">
                     <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#172033] bg-[#F4B942] px-2 py-0.5 rounded font-black">
-                      Kemandirian & Karya
+                      {heroImageBadge}
                     </span>
-                    <h2 className="text-sm font-bold text-white mt-1">
-                      Kemandirian Ekonomi Perajin Disabilitas Batik Trusmi Cirebon
+                    <h2 className="text-sm font-bold text-white mt-1 leading-snug">
+                      {heroImageTitle}
                     </h2>
                   </div>
                 </div>
@@ -138,8 +168,8 @@ export default async function HomePage() {
                     <ShieldCheck className="w-6 h-6" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-slate-500 uppercase">Fokus Gerakan</div>
-                    <div className="text-sm font-extrabold text-[#172033]">Hak Asasi & Kesetaraan</div>
+                    <div className="text-xs font-bold text-slate-500 uppercase">{heroFocusBadge}</div>
+                    <div className="text-sm font-extrabold text-[#172033]">{heroFocusTitle}</div>
                   </div>
                 </div>
               </div>
