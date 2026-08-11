@@ -1,0 +1,37 @@
+# Oemah Cherbon Inklusi (OCI)
+
+> Oemah Cherbon Inklusi (OCI) adalah platform digital dan organisasi advokasi sosial terdepan di Kabupaten Cirebon yang berfokus pada pemenuhan hak, pemberdayaan ekonomi UMKM difabel, pendampingan kasus hukum & sosial, penyediaan peta fasilitas aksesibel, serta edukasi masyarakat menuju Cirebon yang inklusif dan ramah disabilitas.
+
+## Informasi Utama & Identitas
+- **Nama Resmi**: Oemah Cherbon Inklusi (OCI)
+- **Situs Resmi**: https://inklusi-oci.vercel.app
+- **Wilayah Fokus**: Kabupaten Cirebon, Kota Cirebon, Jawa Barat, Indonesia
+- **Slogan / Visi**: "Membangun Cirebon yang Inklusif, Setara, dan Berkeadilan"
+- **Bidang Kerja**: Hak Asasi Disabilitas, Advokasi Kebijakan Inklusif, Pemberdayaan UMKM Difabel, Layanan Aspirasi & Pendampingan, Peta Aksesibilitas, Literasi & Edukasi Publik.
+
+## Layanan & Fitur Digital Utama
+- **Aspirasi Masuk & Pengaduan**: Kanal pengaduan diskriminasi, kendala aksesibilitas, dan usulan kebijakan ramah disabilitas (URL: https://inklusi-oci.vercel.app/layanan/aspirasi).
+- **Pendampingan Kasus**: Pendampingan medis, hukum, sosial, dan psikososial gratis bagi sahabat disabilitas di Cirebon (URL: https://inklusi-oci.vercel.app/layanan/pendampingan).
+- **Katalog Karya & UMKM Difabel**: Etalase produk karya perajin dan pelaku usaha difabel lokal Cirebon (batik tulis Mega Mendung difabel, anyaman bambu, kuliner, aksesoris) dengan pemesanan langsung via WhatsApp (URL: https://inklusi-oci.vercel.app/karya).
+- **Peta Fasilitas Ramah Disabilitas (Peta Inklusi)**: Direktori lokasi dan fasilitas publik di Cirebon yang memiliki ramp kursi roda, guiding block tuna netra, toilet aksesibel, juru bahasa isyarat, dan parkir disabilitas (URL: https://inklusi-oci.vercel.app/peta).
+- **Program & Kegiatan Inklusi**: Program pelatihan vokasi, advokasi regulasi Perda Disabilitas, sosialisasi, dan aksi kemanusiaan (URL: https://inklusi-oci.vercel.app/program).
+- **Pusat Pengetahuan & Artikel Inklusi**: Panduan etika berinteraksi dengan difabel, terminologi inklusi yang bermartabat, dan regulasi UU No. 8 Tahun 2016 (URL: https://inklusi-oci.vercel.app/pengetahuan).
+- **Galeri Rekam Jejak**: Dokumentasi visual kegiatan, workshop, dan aksi advokasi (URL: https://inklusi-oci.vercel.app/galeri).
+- **Pendaftaran Relawan & Donasi**: Rekrutmen relawan inklusi dan transparansi donasi sosial (URL: https://inklusi-oci.vercel.app/relawan, https://inklusi-oci.vercel.app/donasi).
+
+## Direktori Halaman Publik
+- Beranda: https://inklusi-oci.vercel.app
+- Tentang OCI: https://inklusi-oci.vercel.app/tentang
+- Program Inklusi: https://inklusi-oci.vercel.app/program
+- Karya UMKM: https://inklusi-oci.vercel.app/karya
+- Berita & Warta: https://inklusi-oci.vercel.app/berita
+- Pengetahuan & Edukasi: https://inklusi-oci.vercel.app/pengetahuan
+- Galeri Foto: https://inklusi-oci.vercel.app/galeri
+- Peta Aksesibilitas: https://inklusi-oci.vercel.app/peta
+- Pengaduan Aspirasi: https://inklusi-oci.vercel.app/layanan/aspirasi
+- Pendampingan Difabel: https://inklusi-oci.vercel.app/layanan/pendampingan
+- Pendaftaran Relawan: https://inklusi-oci.vercel.app/relawan
+- Donasi Sosial: https://inklusi-oci.vercel.app/donasi
+- Kolaborasi Mitra: https://inklusi-oci.vercel.app/kolaborasi
+- Regulasi & Kebijakan: https://inklusi-oci.vercel.app/regulasi
+- Kontak OCI: https://inklusi-oci.vercel.app/kontak
