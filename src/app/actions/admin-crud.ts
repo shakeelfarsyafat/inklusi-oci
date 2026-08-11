@@ -306,46 +306,113 @@ export async function deleteProgramAction(id: string) {
 export async function createProductAction(data: {
   name: string;
   slug?: string;
-  entrepreneurId: string;
+  entrepreneurName?: string;
   category: string;
   price: number;
   description: string;
   image?: string;
   orderPhone: string;
 }) {
-  await getAuthAdmin();
-  const slug = data.slug && data.slug.trim() !== '' ? generateSlug(data.slug) : generateSlug(data.name);
+  try {
+    await getAuthAdmin();
+    const baseSlug = data.slug && data.slug.trim() !== '' ? generateSlug(data.slug) : generateSlug(data.name);
 
-  const product = await prisma.product.create({
-    data: {
-      name: data.name,
-      slug,
-      entrepreneurId: data.entrepreneurId,
-      category: data.category,
-      price: Number(data.price) || 0,
-      description: data.description,
-      image: data.image || 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=800&auto=format&fit=crop&q=80',
-      orderPhone: data.orderPhone,
-      isAvailable: true,
-    },
-  });
+    // Check slug uniqueness
+    let finalSlug = baseSlug;
+    const existing = await prisma.product.findUnique({ where: { slug: finalSlug } });
+    if (existing) {
+      finalSlug = `${baseSlug}-${Date.now().toString(36).slice(-4)}`;
+    }
 
-  revalidatePath('/');
-  revalidatePath('/karya');
-  revalidatePath('/admin');
-  revalidatePath('/admin/products');
-  return { success: true, product };
+    const product = await prisma.product.create({
+      data: {
+        name: data.name.trim(),
+        slug: finalSlug,
+        entrepreneurName: data.entrepreneurName?.trim() || 'Pelaku Usaha Difabel',
+        category: data.category,
+        price: Number(data.price) || 0,
+        description: data.description.trim(),
+        image: data.image?.trim() || 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=800&auto=format&fit=crop&q=80',
+        orderPhone: data.orderPhone.trim(),
+        isAvailable: true,
+      },
+    });
+
+    revalidatePath('/');
+    revalidatePath('/karya');
+    revalidatePath('/admin');
+    revalidatePath('/admin/products');
+    return { success: true, product };
+  } catch (error: any) {
+    console.error('Error in createProductAction:', error);
+    return { success: false, error: error.message || 'Gagal menambahkan produk UMKM' };
+  }
+}
+
+export async function updateProductAction(
+  id: string,
+  data: {
+    name: string;
+    slug?: string;
+    entrepreneurName?: string;
+    category: string;
+    price: number;
+    description: string;
+    image?: string;
+    orderPhone: string;
+    isAvailable?: boolean;
+  }
+) {
+  try {
+    await getAuthAdmin();
+    const baseSlug = data.slug && data.slug.trim() !== '' ? generateSlug(data.slug) : generateSlug(data.name);
+
+    let finalSlug = baseSlug;
+    const existing = await prisma.product.findUnique({ where: { slug: finalSlug } });
+    if (existing && existing.id !== id) {
+      finalSlug = `${baseSlug}-${Date.now().toString(36).slice(-4)}`;
+    }
+
+    const product = await prisma.product.update({
+      where: { id },
+      data: {
+        name: data.name.trim(),
+        slug: finalSlug,
+        entrepreneurName: data.entrepreneurName?.trim() || 'Pelaku Usaha Difabel',
+        category: data.category,
+        price: Number(data.price) || 0,
+        description: data.description.trim(),
+        image: data.image?.trim() || undefined,
+        orderPhone: data.orderPhone.trim(),
+        isAvailable: data.isAvailable !== undefined ? data.isAvailable : true,
+      },
+    });
+
+    revalidatePath('/');
+    revalidatePath('/karya');
+    revalidatePath('/admin');
+    revalidatePath('/admin/products');
+    return { success: true, product };
+  } catch (error: any) {
+    console.error('Error in updateProductAction:', error);
+    return { success: false, error: error.message || 'Gagal memperbarui produk UMKM' };
+  }
 }
 
 export async function deleteProductAction(id: string) {
-  await getAuthAdmin();
-  const product = await prisma.product.delete({ where: { id } });
+  try {
+    await getAuthAdmin();
+    const product = await prisma.product.delete({ where: { id } });
 
-  revalidatePath('/');
-  revalidatePath('/karya');
-  revalidatePath('/admin');
-  revalidatePath('/admin/products');
-  return { success: true, deletedId: id };
+    revalidatePath('/');
+    revalidatePath('/karya');
+    revalidatePath('/admin');
+    revalidatePath('/admin/products');
+    return { success: true, deletedId: id };
+  } catch (error: any) {
+    console.error('Error in deleteProductAction:', error);
+    return { success: false, error: error.message || 'Gagal menghapus produk' };
+  }
 }
 
 // -------------------------------------------------------------

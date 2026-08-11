@@ -51,7 +51,6 @@ export default async function KaryaPage({
 
   const products = await prisma.product.findMany({
     where: whereClause,
-    include: { entrepreneur: true },
     orderBy: { createdAt: 'desc' },
   });
 
@@ -126,7 +125,7 @@ export default async function KaryaPage({
                     <div className="space-y-1.5">
                       <div className="flex items-center space-x-1 text-[11px] text-[#0F766E] font-black">
                         <UserCheck className="w-3.5 h-3.5" />
-                        <span>{product.entrepreneur.businessName}</span>
+                        <span>{product.entrepreneurName || 'Pelaku Usaha Difabel'}</span>
                       </div>
                       <h3 className="text-sm font-bold text-[#172033] leading-snug group-hover:text-[#0F766E] transition-colors">
                         {product.name}
@@ -142,12 +141,12 @@ export default async function KaryaPage({
                     <div className="pt-3 border-t border-slate-100 space-y-2">
                       <div className="text-[11px] text-slate-500 flex items-center">
                         <MapPin className="w-3 h-3 mr-1 text-[#0F766E] shrink-0" />
-                        {product.entrepreneur.location}
+                        <span>Kabupaten Cirebon</span>
                       </div>
 
                       <a
                         href={`https://wa.me/${product.orderPhone}?text=${encodeURIComponent(
-                          `Halo ${product.entrepreneur.name}, saya ingin memesan produk "${product.name}" yang tertera di website Oemah Cherbon Inklusi.`
+                          `Halo, saya ingin memesan produk "${product.name}" yang tertera di website Oemah Cherbon Inklusi.`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"

@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { prisma } from '@/lib/db';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import {
@@ -11,13 +10,11 @@ import {
   BookOpen,
   ShoppingBag,
   MapPin,
-  Calendar,
   Users,
-  Building2,
   CheckCircle2,
   Phone,
   FileText,
-  TrendingUp,
+  Target,
 } from 'lucide-react';
 
 export const revalidate = 0; // Dynamic fetch
@@ -26,38 +23,29 @@ export default async function HomePage() {
   // Fetch stats and featured items from database
   const [
     programsCount,
-    eventsCount,
+    productsCount,
     beneficiariesSetting,
     volunteersCount,
     partnersCount,
     featuredPrograms,
-    upcomingEvents,
     featuredProducts,
     latestNews,
-    places,
   ] = await Promise.all([
     prisma.program.count(),
-    prisma.event.count(),
+    prisma.product.count(),
     prisma.organizationSetting.findUnique({ where: { key: 'stat_beneficiaries_count' } }),
     prisma.volunteerApplication.count({ where: { status: 'ACTIVE' } }),
     prisma.partnershipRequest.count({ where: { status: 'ACCEPTED' } }),
     prisma.program.findMany({ take: 3, orderBy: { createdAt: 'desc' } }),
-    prisma.event.findMany({
-      where: { status: 'UPCOMING' },
-      take: 2,
-      orderBy: { date: 'asc' },
-    }),
     prisma.product.findMany({
       take: 4,
-      include: { entrepreneur: true },
       orderBy: { createdAt: 'desc' },
     }),
     prisma.news.findMany({
       where: { status: 'PUBLISHED' },
-      take: 3,
+      take: 2,
       orderBy: { publishedAt: 'desc' },
     }),
-    prisma.inclusionPlace.findMany({ take: 3 }),
   ]);
 
   const totalBeneficiaries = beneficiariesSetting?.value || '1.420+';
@@ -66,7 +54,7 @@ export default async function HomePage() {
     <PublicLayout>
       {/* 1. HERO SECTION */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#0F766E] via-[#0d635d] to-[#172033] text-white py-20 lg:py-28">
-        {/* Subtle decorative glow */}
+        {/* Decorative ambient glows */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-[#2563EB]/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#F4B942]/15 rounded-full blur-3xl pointer-events-none" />
 
@@ -80,7 +68,10 @@ export default async function HomePage() {
               </div>
 
               <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white">
-                Membangun Cirebon yang <span className="text-[#F4B942] underline decoration-[#2563EB]/50 underline-offset-8">Inklusif</span>
+                Membangun Cirebon yang{' '}
+                <span className="text-[#F4B942] underline decoration-[#2563EB]/50 underline-offset-8">
+                  Inklusif
+                </span>
               </h1>
 
               <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl mx-auto lg:mx-0">
@@ -93,7 +84,7 @@ export default async function HomePage() {
                   href="/program"
                   className="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-2xl bg-[#F4B942] hover:bg-[#e0a634] text-[#172033] font-black text-sm transition-all shadow-lg shadow-[#F4B942]/20 hover:scale-102"
                 >
-                  <span>Lihat Program OCI</span>
+                  <span>Lihat Program Inklusi</span>
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Link>
                 <Link
@@ -121,10 +112,9 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Right Visual Image Showcase */}
+            {/* Right Visual Showcase */}
             <div className="lg:col-span-5 relative">
               <div className="relative mx-auto max-w-md lg:max-w-none">
-                {/* Main Image Frame */}
                 <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 aspect-4/3 sm:aspect-5/4">
                   <img
                     src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=900&auto=format&fit=crop&q=80"
@@ -164,15 +154,15 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 md:grid-cols-5 gap-6 text-center">
             <div className="p-4 rounded-2xl bg-[#F8FAF7] border border-slate-100">
               <div className="text-2xl sm:text-3xl font-black text-[#0F766E]">{programsCount || 24}</div>
-              <div className="text-xs font-bold text-[#172033] mt-1">Program Aktif</div>
-            </div>
-            <div className="p-4 rounded-2xl bg-[#F8FAF7] border border-slate-100">
-              <div className="text-2xl sm:text-3xl font-black text-[#0F766E]">{eventsCount || 58}</div>
-              <div className="text-xs font-bold text-[#172033] mt-1">Kegiatan Terlaksana</div>
+              <div className="text-xs font-bold text-[#172033] mt-1">Program Inklusi</div>
             </div>
             <div className="p-4 rounded-2xl bg-[#F8FAF7] border border-slate-100">
               <div className="text-2xl sm:text-3xl font-black text-[#0F766E]">{totalBeneficiaries}</div>
               <div className="text-xs font-bold text-[#172033] mt-1">Penerima Manfaat</div>
+            </div>
+            <div className="p-4 rounded-2xl bg-[#F8FAF7] border border-slate-100">
+              <div className="text-2xl sm:text-3xl font-black text-[#8a5704]">{productsCount || 36}</div>
+              <div className="text-xs font-bold text-[#172033] mt-1">Produk Karya UMKM</div>
             </div>
             <div className="p-4 rounded-2xl bg-[#F8FAF7] border border-slate-100">
               <div className="text-2xl sm:text-3xl font-black text-[#2563EB]">{volunteersCount || 185}</div>
@@ -203,7 +193,7 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Pilar 1 */}
-            <div className="bg-[#FFFFFF] p-7 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all group">
+            <div className="bg-[#FFFFFF] p-7 rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md transition-all group">
               <div className="w-13 h-13 rounded-2xl bg-[#0F766E]/10 text-[#0F766E] flex items-center justify-center mb-5 group-hover:bg-[#0F766E] group-hover:text-white transition-colors">
                 <ShoppingBag className="w-6 h-6" />
               </div>
@@ -214,7 +204,7 @@ export default async function HomePage() {
             </div>
 
             {/* Pilar 2 */}
-            <div className="bg-[#FFFFFF] p-7 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all group">
+            <div className="bg-[#FFFFFF] p-7 rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md transition-all group">
               <div className="w-13 h-13 rounded-2xl bg-[#F4B942]/20 text-[#8a5704] flex items-center justify-center mb-5 group-hover:bg-[#F4B942] group-hover:text-[#172033] transition-colors">
                 <ShieldCheck className="w-6 h-6" />
               </div>
@@ -225,7 +215,7 @@ export default async function HomePage() {
             </div>
 
             {/* Pilar 3 */}
-            <div className="bg-[#FFFFFF] p-7 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all group">
+            <div className="bg-[#FFFFFF] p-7 rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md transition-all group">
               <div className="w-13 h-13 rounded-2xl bg-[#2563EB]/10 text-[#2563EB] flex items-center justify-center mb-5 group-hover:bg-[#2563EB] group-hover:text-white transition-colors">
                 <BookOpen className="w-6 h-6" />
               </div>
@@ -236,7 +226,7 @@ export default async function HomePage() {
             </div>
 
             {/* Pilar 4 */}
-            <div className="bg-[#FFFFFF] p-7 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all group">
+            <div className="bg-[#FFFFFF] p-7 rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md transition-all group">
               <div className="w-13 h-13 rounded-2xl bg-[#0F766E]/10 text-[#0F766E] flex items-center justify-center mb-5 group-hover:bg-[#0F766E] group-hover:text-white transition-colors">
                 <MapPin className="w-6 h-6" />
               </div>
@@ -249,74 +239,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4. PROGRAM UNGGULAN SECTION */}
-      <section className="py-20 bg-[#FFFFFF]" aria-labelledby="featured-programs-title">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
-            <div className="space-y-2">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#0F766E] bg-[#0F766E]/10 px-3 py-1 rounded-full">
-                Program Pilihan
-              </span>
-              <h2 id="featured-programs-title" className="text-2xl sm:text-3xl font-black text-[#172033]">
-                Inisiatif Pemberdayaan & Pendampingan
-              </h2>
-            </div>
-            <Link
-              href="/program"
-              className="mt-4 md:mt-0 text-sm font-bold text-[#0F766E] hover:text-[#0b5953] inline-flex items-center"
-            >
-              <span>Jelajahi Semua Program</span>
-              <ArrowRight className="w-4 h-4 ml-1" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {featuredPrograms.map((program) => (
-              <div
-                key={program.id}
-                className="bg-[#FFFFFF] rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col group"
-              >
-                <div className="relative h-48 w-full overflow-hidden bg-slate-100">
-                  <img
-                    src={program.coverImage}
-                    alt={program.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute top-3 left-3 bg-[#0F766E]/90 backdrop-blur-xs text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg">
-                    {program.category}
-                  </div>
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                  <div>
-                    <h3 className="text-base font-bold text-[#172033] leading-snug group-hover:text-[#0F766E] transition-colors">
-                      {program.title}
-                    </h3>
-                    <p className="text-xs text-slate-600 line-clamp-2 mt-2 leading-relaxed">
-                      {program.summary}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="text-slate-500 font-medium flex items-center">
-                      <MapPin className="w-3.5 h-3.5 mr-1 text-[#0F766E]" />
-                      {program.location}
-                    </span>
-                    <Link
-                      href={`/program/${program.slug}`}
-                      className="font-bold text-[#0F766E] hover:text-[#0b5953] flex items-center"
-                    >
-                      Detail Program <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. KARYA & UMKM DISABILITAS SHOWCASE */}
-      <section className="py-20 bg-[#F8FAF7] border-y border-slate-200/80" aria-labelledby="umkm-showcase-title">
+      {/* 4. KARYA & UMKM DISABILITAS SHOWCASE */}
+      <section className="py-20 bg-[#FFFFFF] border-y border-slate-200/80" aria-labelledby="umkm-showcase-title">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
             <div className="space-y-2">
@@ -340,52 +264,69 @@ export default async function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featuredProducts.map((product) => (
-              <div
-                key={product.id}
-                className="bg-[#FFFFFF] rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col group"
-              >
-                <div className="relative h-44 w-full bg-slate-100 overflow-hidden">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                  />
-                  <div className="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur-xs text-[#172033] text-[10px] font-bold px-2 py-0.5 rounded-md">
-                    {product.category}
-                  </div>
-                </div>
-                <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                  <div>
-                    <div className="text-[11px] text-[#0F766E] font-bold">{product.entrepreneur.businessName}</div>
-                    <h3 className="text-sm font-bold text-[#172033] leading-tight mt-0.5 line-clamp-1">
-                      {product.name}
-                    </h3>
-                    <div className="text-sm font-black text-[#172033] mt-2">
-                      {product.price ? `Rp ${product.price.toLocaleString('id-ID')}` : 'Harga Menyesuaikan'}
+            {featuredProducts.length === 0 ? (
+              <div className="sm:col-span-2 lg:col-span-4 p-8 bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl text-center space-y-3">
+                <ShoppingBag className="w-8 h-8 text-[#F4B942] mx-auto" />
+                <h3 className="text-base font-bold text-slate-800">Belum Ada Produk UMKM yang Terdaftar</h3>
+                <p className="text-xs text-slate-500 max-w-md mx-auto">
+                  Produk karya dan jasa wirausaha difabel akan tampil di sini setelah ditambahkan oleh Administrator.
+                </p>
+              </div>
+            ) : (
+              featuredProducts.map((product) => {
+                const phoneClean = product.orderPhone ? product.orderPhone.replace(/\D/g, '') : '';
+                const waPhone = phoneClean.startsWith('0') ? '62' + phoneClean.slice(1) : phoneClean;
+
+                return (
+                  <div
+                    key={product.id}
+                    className="bg-[#FFFFFF] rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col group"
+                  >
+                    <div className="relative h-44 w-full bg-slate-100 overflow-hidden">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      />
+                      <div className="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur-xs text-[#172033] text-[10px] font-bold px-2 py-0.5 rounded-md">
+                        {product.category}
+                      </div>
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                      <div>
+                        <div className="text-[11px] text-[#0F766E] font-bold">
+                          {product.entrepreneurName || 'Pelaku Usaha Difabel'}
+                        </div>
+                        <h3 className="text-sm font-bold text-[#172033] leading-tight mt-0.5 line-clamp-1">
+                          {product.name}
+                        </h3>
+                        <div className="text-sm font-black text-[#172033] mt-2">
+                          {product.price ? `Rp ${product.price.toLocaleString('id-ID')}` : 'Harga Menyesuaikan'}
+                        </div>
+                      </div>
+
+                      <a
+                        href={`https://wa.me/${waPhone}?text=${encodeURIComponent(
+                          `Halo, saya tertarik memesan produk "${product.name}" karya ${product.entrepreneurName || 'difabel'} yang tertera di website OCI.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-2.5 px-3 bg-[#0F766E]/10 hover:bg-[#0F766E] text-[#0F766E] hover:text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-1.5"
+                      >
+                        <Phone className="w-3.5 h-3.5" />
+                        <span>Pesan via WhatsApp</span>
+                      </a>
                     </div>
                   </div>
-
-                  <a
-                    href={`https://wa.me/${product.orderPhone}?text=${encodeURIComponent(
-                      `Halo, saya tertarik memesan "${product.name}" yang tertera di website OCI.`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2.5 px-3 bg-[#0F766E]/10 hover:bg-[#0F766E] text-[#0F766E] hover:text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center space-x-1.5"
-                  >
-                    <Phone className="w-3.5 h-3.5" />
-                    <span>Pesan via WhatsApp</span>
-                  </a>
-                </div>
-              </div>
-            ))}
+                );
+              })
+            )}
           </div>
         </div>
       </section>
 
-      {/* 6. PETA INKLUSI TEASER & ADVOKASI FAST ACCESS */}
-      <section className="py-20 bg-[#FFFFFF]" aria-labelledby="interactive-services-title">
+      {/* 5. PETA INKLUSI & LAYANAN PUBLIK FAST ACCESS */}
+      <section className="py-20 bg-[#F8FAF7]" aria-labelledby="interactive-services-title">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* Left: Advocacy & Services Action Cards */}
@@ -406,7 +347,7 @@ export default async function HomePage() {
                 {/* Aspirasi Card */}
                 <Link
                   href="/layanan/aspirasi"
-                  className="p-6 rounded-3xl bg-[#0F766E]/5 hover:bg-[#0F766E]/10 border border-[#0F766E]/20 transition-all group"
+                  className="p-6 rounded-3xl bg-white hover:bg-teal-50/50 border border-slate-200 hover:border-[#0F766E]/40 shadow-2xs hover:shadow-md transition-all group"
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#0F766E] text-white flex items-center justify-center mb-4">
                     <FileText className="w-5 h-5" />
@@ -422,7 +363,7 @@ export default async function HomePage() {
                 {/* Pendampingan Card */}
                 <Link
                   href="/layanan/pendampingan"
-                  className="p-6 rounded-3xl bg-[#F4B942]/10 hover:bg-[#F4B942]/20 border border-[#F4B942]/30 transition-all group"
+                  className="p-6 rounded-3xl bg-white hover:bg-amber-50/50 border border-slate-200 hover:border-[#F4B942]/60 shadow-2xs hover:shadow-md transition-all group"
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#F4B942] text-[#172033] flex items-center justify-center mb-4">
                     <HeartHandshake className="w-5 h-5" />
@@ -431,7 +372,7 @@ export default async function HomePage() {
                     Permohonan Pendampingan
                   </h3>
                   <p className="text-xs text-slate-600 mt-1">
-                    Bantuan hukum, akses dokumen kependudukan, atau pendampingan disabilitas terpadu.
+                    Bantuan hukum, akses dokumen kependudukan, atau pendampingan disabilitas terpadu secara pro bono.
                   </p>
                 </Link>
               </div>
@@ -477,70 +418,118 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 7. AGENDA & BERITA TERKINI */}
-      <section className="py-20 bg-[#F8FAF7] border-t border-slate-200/80" aria-labelledby="news-events-title">
+      {/* 6. PROGRAM INKLUSI (CARD TANPA GAMBAR) & BERITA TERKINI */}
+      <section className="py-20 bg-[#FFFFFF] border-t border-slate-200/80" aria-labelledby="programs-news-title">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-            {/* Left: Agenda Mendatang */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xl sm:text-2xl font-black text-[#172033]">Agenda Kegiatan</h2>
-                <Link href="/kegiatan" className="text-xs font-bold text-[#0F766E] hover:text-[#0b5953]">
-                  Lihat Semua
+            {/* Left: Program Inklusi (Clean Cards Tanpa Gambar) */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F766E]">
+                    Inisiatif Berkelanjutan
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-black text-[#172033]">Program Inklusi</h2>
+                </div>
+                <Link
+                  href="/program"
+                  className="text-xs font-bold text-[#0F766E] hover:text-[#0b5953] inline-flex items-center"
+                >
+                  <span>Lihat Semua</span>
+                  <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </Link>
               </div>
 
               <div className="space-y-4">
-                {upcomingEvents.map((event) => (
-                  <div
-                    key={event.id}
-                    className="p-5 rounded-2xl bg-[#FFFFFF] border border-slate-200 shadow-2xs hover:shadow-sm transition-all flex flex-col space-y-3"
-                  >
-                    <div className="flex items-start justify-between">
-                      <span className="text-[11px] font-bold text-[#0F766E] bg-[#0F766E]/10 px-2 py-0.5 rounded-md">
-                        {event.category}
-                      </span>
-                      <span className="text-xs font-medium text-slate-500 flex items-center">
-                        <Calendar className="w-3.5 h-3.5 mr-1 text-slate-400" />
-                        {new Date(event.date).toLocaleDateString('id-ID', {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </span>
-                    </div>
-                    <h3 className="text-sm font-bold text-[#172033] leading-snug">
-                      {event.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 flex items-center">
-                      <MapPin className="w-3.5 h-3.5 mr-1 text-[#0F766E] shrink-0" />
-                      {event.location}
+                {featuredPrograms.length === 0 ? (
+                  <div className="p-8 bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl text-center space-y-2">
+                    <Target className="w-7 h-7 text-[#0F766E] mx-auto opacity-70" />
+                    <h3 className="text-sm font-bold text-slate-800">Belum Ada Program Inklusi</h3>
+                    <p className="text-xs text-slate-500">
+                      Program inklusi akan ditampilkan di sini setelah dipublikasikan oleh Administrator.
                     </p>
-                    {event.accessibilityNotes && (
-                      <div className="text-[11px] text-[#0F766E] bg-[#0F766E]/10 p-2 rounded-lg font-medium">
-                        ♿ Aksesibilitas: {event.accessibilityNotes}
-                      </div>
-                    )}
                   </div>
-                ))}
+                ) : (
+                  featuredPrograms.map((program) => (
+                    <div
+                      key={program.id}
+                      className="p-6 rounded-3xl bg-[#FFFFFF] border border-slate-200 shadow-2xs hover:shadow-md hover:border-[#0F766E]/50 transition-all flex flex-col justify-between space-y-3 group"
+                    >
+                      <div className="space-y-2">
+                        {/* Header Badges: Category & Status */}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-extrabold text-[#0F766E] bg-[#0F766E]/10 px-2.5 py-1 rounded-lg">
+                            {program.category}
+                          </span>
+                          <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
+                            {program.status === 'ACTIVE' ? 'Sedang Berjalan' : 'Selesai'}
+                          </span>
+                        </div>
+
+                        {/* Program Title */}
+                        <h3 className="text-base font-bold text-[#172033] group-hover:text-[#0F766E] transition-colors leading-snug">
+                          {program.title}
+                        </h3>
+
+                        {/* Summary */}
+                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                          {program.summary}
+                        </p>
+                      </div>
+
+                      {/* Footer Info & Action */}
+                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <div className="flex items-center space-x-3 text-slate-500">
+                          <span className="flex items-center">
+                            <MapPin className="w-3.5 h-3.5 mr-1 text-[#0F766E] shrink-0" />
+                            <span>{program.location}</span>
+                          </span>
+                          {program.targetBeneficiaries > 0 && (
+                            <span className="hidden sm:flex items-center text-teal-800 font-bold">
+                              <Users className="w-3.5 h-3.5 mr-1" />
+                              <span>{program.currentBeneficiaries}/{program.targetBeneficiaries} Penerima</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <Link
+                          href={`/program/${program.slug}`}
+                          className="font-bold text-[#0F766E] hover:text-[#0b5953] inline-flex items-center text-xs group-hover:translate-x-0.5 transition-transform"
+                        >
+                          <span>Detail</span>
+                          <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                        </Link>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
 
-            {/* Right: Berita Terkini */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xl sm:text-2xl font-black text-[#172033]">Warta & Berita Terkini</h2>
-                <Link href="/berita" className="text-xs font-bold text-[#0F766E] hover:text-[#0b5953]">
-                  Semua Berita
+            {/* Right: Warta & Berita Terkini */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F766E]">
+                    Publikasi & Liputan
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-black text-[#172033]">Warta & Berita Terkini</h2>
+                </div>
+                <Link
+                  href="/berita"
+                  className="text-xs font-bold text-[#0F766E] hover:text-[#0b5953] inline-flex items-center"
+                >
+                  <span>Semua Berita</span>
+                  <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </Link>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {latestNews.slice(0, 2).map((news) => (
+                {latestNews.map((news) => (
                   <Link
                     key={news.id}
                     href={`/berita/${news.slug}`}
-                    className="bg-[#FFFFFF] rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col group"
+                    className="bg-[#FFFFFF] rounded-3xl border border-slate-200 overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col group"
                   >
                     <div className="relative h-40 w-full overflow-hidden bg-slate-100">
                       <img
