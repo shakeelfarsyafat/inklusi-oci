@@ -19,6 +19,7 @@ import {
   AlertCircle,
   ExternalLink,
   UserCheck,
+  Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -50,14 +51,16 @@ export function ProductManagerClient({ initialProducts }: { initialProducts: Pro
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [productToDelete, setProductToDelete] = useState<ProductItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Form states
   const [name, setName] = useState('');
   const [entrepreneurName, setEntrepreneurName] = useState('');
   const [category, setCategory] = useState('Fashion & Batik');
-  const [price, setPrice] = useState<number>(150000);
+  const [price, setPrice] = useState<number | string>(150000);
   const [description, setDescription] = useState('');
   const [image, setImage] = useState('');
   const [orderPhone, setOrderPhone] = useState('');
@@ -70,6 +73,7 @@ export function ProductManagerClient({ initialProducts }: { initialProducts: Pro
 
   const openCreateModal = () => {
     setEditingProduct(null);
+    setFormError(null);
     setName('');
     setEntrepreneurName('Sanggar Difabel Trusmi Cirebon');
     setCategory('Fashion & Batik');
@@ -82,10 +86,11 @@ export function ProductManagerClient({ initialProducts }: { initialProducts: Pro
 
   const openEditModal = (prod: ProductItem) => {
     setEditingProduct(prod);
-    setName(prod.name);
+    setFormError(null);
+    setName(prod.name || '');
     setEntrepreneurName(prod.entrepreneurName || '');
     setCategory(prod.category || 'Fashion & Batik');
-    setPrice(prod.price || 0);
+    setPrice(prod.price !== null && prod.price !== undefined ? prod.price : 0);
     setDescription(prod.description || '');
     setImage(prod.image || '');
     setOrderPhone(prod.orderPhone || '');
@@ -94,12 +99,14 @@ export function ProductManagerClient({ initialProducts }: { initialProducts: Pro
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
+
     if (!name.trim()) {
-      showToast('error', 'Nama produk karya wajib diisi.');
+      setFormError('Nama produk karya wajib diisi.');
       return;
     }
     if (!orderPhone.trim()) {
-      showToast('error', 'Nomor WhatsApp pemesanan wajib diisi.');
+      setFormError('Nomor WhatsApp pemesanan wajib diisi.');
       return;
     }
 
@@ -109,66 +116,82 @@ export function ProductManagerClient({ initialProducts }: { initialProducts: Pro
       if (editingProduct) {
         // Edit existing product
         const res = await updateProductAction(editingProduct.id, {
-          name,
-          entrepreneurName,
+          name: name.trim(),
+          entrepreneurName: entrepreneurName.trim(),
           category,
           price: Number(price) || 0,
-          description,
-          image,
-          orderPhone,
+          description: description.trim(),
+          image: image.trim() || undefined,
+          orderPhone: orderPhone.trim(),
         });
 
         if (res.success && res.product) {
-          setProducts(
-            products.map((p) =>
-              p.id === editingProduct.id ? (res.product as unknown as ProductItem) : p
-            )
+          const updated = res.product as unknown as ProductItem;
+          setProducts((prev) =>
+            prev.map((p) => (p.id === editingProduct.id ? updated : p))
           );
           setShowModal(false);
+          setEditingProduct(null);
           showToast('success', `Produk "${name}" berhasil diperbarui!`);
         } else {
+          setFormError((res as any).error || 'Gagal memperbarui produk.');
           showToast('error', (res as any).error || 'Gagal memperbarui produk UMKM.');
         }
       } else {
         // Create new product
         const res = await createProductAction({
-          name,
-          entrepreneurName,
+          name: name.trim(),
+          entrepreneurName: entrepreneurName.trim(),
           category,
           price: Number(price) || 0,
-          description,
-          image,
-          orderPhone,
+          description: description.trim(),
+          image: image.trim(),
+          orderPhone: orderPhone.trim(),
         });
 
         if (res.success && res.product) {
-          setProducts([res.product as unknown as ProductItem, ...products]);
+          const created = res.product as unknown as ProductItem;
+          setProducts((prev) => [created, ...prev]);
           setShowModal(false);
           showToast('success', `Produk "${name}" berhasil ditambahkan!`);
           setName('');
           setDescription('');
         } else {
+          setFormError((res as any).error || 'Gagal menambahkan produk.');
           showToast('error', (res as any).error || 'Gagal menambahkan produk UMKM.');
         }
       }
     } catch (err: any) {
-      showToast('error', err.message || 'Terjadi kesalahan sistem saat menyimpan produk.');
+      console.error('Submit error:', err);
+      setFormError(err.message || 'Terjadi kesalahan sistem saat menyimpan produk.');
+      showToast('error', err.message || 'Terjadi kesalahan sistem.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleDelete = async (prod: ProductItem) => {
-    if (!confirm(`Apakah Anda yakin ingin menghapus produk "${prod.name}"?`)) return;
-    setDeletingId(prod.id);
-    const res = await deleteProductAction(prod.id);
-    if (res.success) {
-      setProducts(products.filter((p) => p.id !== prod.id));
-      showToast('success', `Produk "${prod.name}" berhasil dihapus.`);
-    } else {
-      showToast('error', (res as any).error || 'Gagal menghapus produk.');
+  const confirmDelete = (prod: ProductItem) => {
+    setProductToDelete(prod);
+  };
+
+  const handleExecuteDelete = async () => {
+    if (!productToDelete) return;
+    setDeleting(true);
+
+    try {
+      const res = await deleteProductAction(productToDelete.id);
+      if (res.success) {
+        setProducts((prev) => prev.filter((p) => p.id !== productToDelete.id));
+        showToast('success', `Produk "${productToDelete.name}" berhasil dihapus.`);
+        setProductToDelete(null);
+      } else {
+        showToast('error', (res as any).error || 'Gagal menghapus produk.');
+      }
+    } catch (err: any) {
+      showToast('error', err.message || 'Gagal menghapus produk.');
+    } finally {
+      setDeleting(false);
     }
-    setDeletingId(null);
   };
 
   const filtered = products.filter(
@@ -182,7 +205,7 @@ export function ProductManagerClient({ initialProducts }: { initialProducts: Pro
     <div className="space-y-6">
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed top-6 right-6 z-[9999] max-w-md animate-in slide-in-from-top-5 duration-200">
+        <div className="fixed top-6 right-6 z-[99999] max-w-md animate-in slide-in-from-top-5 duration-200">
           <div
             className={`p-4 rounded-2xl shadow-xl border flex items-center space-x-3 text-white ${
               toast.type === 'success' ? 'bg-[#0F766E] border-teal-400' : 'bg-red-600 border-red-400'
@@ -311,8 +334,7 @@ export function ProductManagerClient({ initialProducts }: { initialProducts: Pro
 
                         <button
                           type="button"
-                          onClick={() => handleDelete(prod)}
-                          disabled={deletingId === prod.id}
+                          onClick={() => confirmDelete(prod)}
                           className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                           title="Hapus Produk"
                         >
@@ -343,7 +365,7 @@ export function ProductManagerClient({ initialProducts }: { initialProducts: Pro
                 </h2>
                 <p className="text-xs text-slate-500">
                   {editingProduct
-                    ? 'Perbarui informasi produk dan nomor kontak pemesanan'
+                    ? 'Perbarui data produk karya dan nomor WhatsApp pemesanan'
                     : 'Lengkapi formulir berikut untuk mempublikasikan produk UMKM difabel ke katalog'}
                 </p>
               </div>
@@ -355,6 +377,14 @@ export function ProductManagerClient({ initialProducts }: { initialProducts: Pro
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            {/* Error Banner in Modal */}
+            {formError && (
+              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 flex items-start space-x-2 text-xs text-red-700 font-semibold">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                <span>{formError}</span>
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -414,7 +444,7 @@ export function ProductManagerClient({ initialProducts }: { initialProducts: Pro
                     min={0}
                     required
                     value={price}
-                    onChange={(e) => setPrice(Number(e.target.value))}
+                    onChange={(e) => setPrice(e.target.value)}
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F766E]"
                   />
                 </div>
@@ -473,7 +503,8 @@ export function ProductManagerClient({ initialProducts }: { initialProducts: Pro
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer"
+                  disabled={submitting}
+                  className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer disabled:opacity-50"
                 >
                   Batal
                 </button>
@@ -482,11 +513,89 @@ export function ProductManagerClient({ initialProducts }: { initialProducts: Pro
                   disabled={submitting}
                   className="px-6 py-2.5 bg-[#0F766E] hover:bg-[#0b5953] text-white text-xs font-black rounded-xl shadow-md cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
                 >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>{submitting ? 'Menyimpan...' : editingProduct ? 'Simpan Perubahan' : 'Terbitkan Produk'}</span>
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Menyimpan...</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>{editingProduct ? 'Simpan Perubahan' : 'Terbitkan Produk'}</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Custom Delete Confirmation */}
+      {productToDelete && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 sm:p-8 space-y-5 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center space-x-3 text-red-600">
+              <div className="w-10 h-10 rounded-2xl bg-red-50 flex items-center justify-center">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Hapus Produk UMKM</h3>
+                <p className="text-xs text-slate-500">Tindakan ini tidak dapat dibatalkan</p>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center space-x-3">
+              <img
+                src={productToDelete.image || 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=800'}
+                alt={productToDelete.name}
+                className="w-12 h-12 rounded-xl object-cover border border-slate-200 bg-slate-200 shrink-0"
+              />
+              <div className="min-w-0">
+                <div className="font-bold text-xs text-slate-900 truncate">{productToDelete.name}</div>
+                <div className="text-[11px] text-slate-500">{productToDelete.category}</div>
+                <div className="text-[11px] text-[#0F766E] font-bold">
+                  {productToDelete.entrepreneurName || 'Pelaku Usaha Difabel'}
+                </div>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Apakah Anda yakin ingin menghapus produk <strong>&quot;{productToDelete.name}&quot;</strong> dari etalase katalog publik?
+            </p>
+
+            <div className="flex items-center justify-end space-x-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setProductToDelete(null)}
+                disabled={deleting}
+                className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleExecuteDelete}
+                disabled={deleting}
+                className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-md cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
+              >
+                {deleting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Menghapus...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4" />
+                    <span>Hapus Sekarang</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       )}
